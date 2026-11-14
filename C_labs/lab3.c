@@ -159,7 +159,18 @@ void free_list(DList *list)
 
 void swap(DList *list, int n)
 {
-    if(n % 2 == 0){
+    if(n == 2){
+        list->head->next = NULL;
+        list->tail->prev = NULL;
+        
+        list->head->prev = list->tail;
+        list->tail->next = list->head;
+
+        list->head = list->tail;
+        list->tail = list->head;
+        return;
+    }
+    else if(n % 2 == 0){
         DNode *node = list->head;
         for(int i = 1; i < n/2; i++){
             node = node->next;
@@ -174,6 +185,7 @@ void swap(DList *list, int n)
 
         list->head = cur;
         list->tail = node;
+        return;
     }
 }
 

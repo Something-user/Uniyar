@@ -1,3 +1,7 @@
+/* Данная программа выполнена студентом ЯРГУ имени П.Г.Демидова направления программная инженерия Стрижовым Михаилом Николаевичем.
+ * Предназначение программы: Поменять местами первую и вторую половины двусвязного списка Student
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -33,32 +37,49 @@ void make_list(DList *list); /* Функция создания и очистк�
 void list_init(FILE *in, int n, DList *list); /* Функция считывания списка из файла */
 void free_list(DList *list); /* Функция очистки паямти */
 void print_list(FILE *out, const DNode *head); /* Функция вывода обработанного списка в файл */
-void swap(DList *list, int n); /* */
+void swap(DList *list, int n); /* Функция перестановки половин */
 
 int main()
 {
-    FILE *in = fopen("input.txt", "r");
+    FILE *in = fopen("input.txt", "r"); /* Открытие читаемого файла */
     if(in == NULL){
         perror("input.txt");
         return 1;
     }
 
     int n = 0;
-
     if(fscanf(in, "%d", &n) != 1){
         if(fclose(in) != 0){
+            perror("input.txt");
             return 1;
         }
         return 1;
+    }
 
+    if(n <= 0){ /* Проверка, что кол-во элементов больше 0 */
+        fprintf(stderr, "The number must be greater than 0");
+        if(fclose(in) != 0){
+            perror("input.txt");
+            return 1;
+        }
+        return 1;
     }
 
 
     DList list;
     list_init(in, n, &list);
 
-    if(fclose(in) != 0)
-    {
+    if(list.head == NULL){ /* Проверка, что функция list_init не смогла выполниться */
+        perror("Problems with make list");
+        if(fclose(in) != 0){
+            perror("input.txt");
+            return 1;
+        }
+        return 1;
+    }
+
+    if(fclose(in) != 0){
+        perror("input.txt");
         free_list(&list);
         return 1;
     }
@@ -67,7 +88,7 @@ int main()
     swap(&list, n);
 
 
-    FILE *out = fopen("output.txt", "w");
+  FILE *out = fopen("output.txt", "w"); /* Открытие файла для вывода */
     if(out == NULL){
         perror("output.txt");
         free_list(&list);
@@ -107,9 +128,6 @@ void make_list(DList *list)
 
 void list_init(FILE *in, int n, DList *list)
 {
-    //DNode *head = NULL;
-    //DNode *tail = NULL;
-
     make_list(list);
 
     for(int i = 0; i < n; i++){
@@ -131,12 +149,10 @@ void list_init(FILE *in, int n, DList *list)
         node->prev = NULL;
         node->next = NULL;
 
-        if(list->tail == NULL)
-        {
+        if(list->tail == NULL){
             list->head = list->tail = node;
         }
-        else
-        {
+        else{
             node->prev = list->tail;
             list->tail->next = node;
 
@@ -148,8 +164,7 @@ void list_init(FILE *in, int n, DList *list)
 void free_list(DList *list)
 {
     DNode *p = list->head;
-    while(p != NULL)
-    {
+    while(p != NULL){
         DNode *next = p->next;
         free(p);
         p = next;
@@ -159,10 +174,14 @@ void free_list(DList *list)
 
 void swap(DList *list, int n)
 {
-    if(n == 2){
+    if(n == 1){ /* Частный случай */
+        return;
+    }
+
+    else if(n == 2){ /* Частный случай */
         list->head->next = NULL;
         list->tail->prev = NULL;
-        
+
         list->head->prev = list->tail;
         list->tail->next = list->head;
 
@@ -170,9 +189,28 @@ void swap(DList *list, int n)
         list->tail = list->head;
         return;
     }
+
     else if(n % 2 == 0){
         DNode *node = list->head;
         for(int i = 1; i < n/2; i++){
+            node = node->next;
+        }
+
+        DNode *cur = node->next;
+        cur->prev = NULL;
+        node->next = NULL;
+
+        list->head->prev = list->tail;
+        list->tail->next = list->head;
+
+        list->head = cur;
+        list->tail = node;
+        return;
+    }
+
+    else if(n % 2 != 0){
+        DNode *node = list->head;
+        for(int i = 1; i < (n/2 + 1); i++){
             node = node->next;
         }
 

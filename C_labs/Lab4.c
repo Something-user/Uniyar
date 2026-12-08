@@ -16,9 +16,12 @@ typedef struct{
 typedef struct Node{
     Journal data;
     struct Node *next;
-} NodeJ;
+} Node;
 
-Matrix* constructMatrix(int n, int m)
+
+Matrix *constructMatrix(int n, int m);
+Node *make_node(Journal jour);
+void free_list(Node *head);
 
 int main()
 {
@@ -26,7 +29,7 @@ int main()
     return 0;
 }
 
-Matrix* constructMatrix(int n, int m){
+Matrix *constructMatrix(int n, int m){
     Matrix *mat = malloc(sizeof(Matrix));
     if(!mat){
         return NULL;
@@ -38,4 +41,57 @@ Matrix* constructMatrix(int n, int m){
     mat->n = n;
     mat->m = m;
     return mat;
+}
+
+Node *make_node(Journal jour)
+{
+    Node *node = malloc(sizeof(*node));
+    if (node == NULL)
+    {
+        return NULL;
+    }
+
+    node->data = jour;
+    node->next = NULL;
+    return node;
+}
+
+Node *list_init(FILE *in, int n){
+    Node *head = NULL;
+    Node *tail = NULL;
+
+    for(int i = 0; i < n; i++){
+        Journal jour;
+        if(fscanf(in, "%d %d %d", &jour.id, &jour.district, &jour.weight) != 3){
+            free_list(head);
+            return NULL;
+        }
+
+        // Возможно нужна проверка данных
+
+        Node *node = make_node(jour);
+        if(node == NULL){
+            free_list(head);
+            return NULL;
+        }
+
+        if(tail == NULL){
+            head = tail = node;
+        }
+        else{
+            tail->next = node;
+            tail = node;
+        }
+
+    }
+    return head;
+}
+
+void free_list(Node *head)
+{
+    while(head != NULL) {
+        Node *next = head->next;
+        free(head);
+        head = next;
+    }
 }

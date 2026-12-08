@@ -17,7 +17,6 @@ void deleteMatrix(struct Matrix* mat);
 struct Matrix* constructMatrix (unsigned int m, unsigned int n) {
 
   /* TODO:Добавить проверки для m и n */
-  /* Они должны быть меньше 256 */
     if(m > MAX_M || n > MAX_N){
       return NULL;
     }
@@ -33,7 +32,7 @@ struct Matrix* constructMatrix (unsigned int m, unsigned int n) {
   }
   for(int i=0;i<m;i++){
     mat->array[i] = calloc(n, sizeof(double)); //Выделяется память под i-ую строку
-    if(!(mat->array)){
+    if(!(mat->array[i])){
       deleteMatrix(mat);
       return NULL;
     }
@@ -117,6 +116,7 @@ struct Matrix* multiply(struct Matrix* l, struct Matrix* r) {
     }
   struct Matrix* result = constructMatrix(l->m, r->n);
     if(!result){
+        fprintf(stderr, "An error occurred while creating the matrix");
         return NULL;
     }
 
@@ -245,16 +245,20 @@ void printMatrix(const struct Matrix* mat) {
 
 int main() {
     struct Matrix* mat = readMatrixFromFile("input.txt");
+    if(mat == NULL){
+        return 1;
+    }
+    printf("Original matrix:\n");
     printMatrix(mat);
 
 //// Умножение матрицы на скаляр ////
     double scalar = 0.0;
     printf("Enter the number by which the matrix should be multiplied: ");
-    fflush(stdout);
     scanf("%lf", &scalar);
     struct Matrix* scalemat = scaleMatrix(mat, scalar);
     if(scalemat == NULL){
         fprintf(stderr, "An error occurred while creating the matrix");
+        deleteMatrix(mat);
         return 1;
     }
     printMatrix(scalemat);
@@ -263,9 +267,15 @@ int main() {
 //// Произведение двух матриц ////
     printf("The product of two matrices:\n");
     struct Matrix* mat1 = readMatrixFromFile("input_pro.txt");
+    if(mat1 == NULL){
+        deleteMatrix(mat);
+        return 1;
+    }
     struct Matrix* multi_mat = multiply(mat, mat1);
     if(multi_mat == NULL){
         fprintf(stderr, "It is impossible to multiply the matrices");
+        deleteMatrix(mat1);
+        deleteMatrix(mat);
         return 0;
     }
     printMatrix(multi_mat);
@@ -275,9 +285,15 @@ int main() {
 //// Сумма двух матриц ////
     printf("The sum of two matrices:\n");
     struct Matrix* mat2 = readMatrixFromFile("input_sum.txt");
+    if(mat2 == NULL){
+        deleteMatrix(mat);
+        return 1;
+    }
     struct Matrix* sum_mat = sum(mat, mat2);
     if(sum_mat == NULL){
         fprintf(stderr, "Matrices cannot be added");
+        deleteMatrix(mat2);
+        deleteMatrix(mat);
         return 0;
     }
     printMatrix(sum_mat);
@@ -292,8 +308,9 @@ int main() {
 //// Транспонирование матрицы ////
     printf("Transposed matrix:\n");
     struct Matrix* tronspos = transpose(mat);
-    if(scalemat == NULL){
+    if(tronspos == NULL){
         fprintf(stderr, "An error occurred while creating the matrix");
+        deleteMatrix(mat);
         return 1;
     }
     printMatrix(tronspos);

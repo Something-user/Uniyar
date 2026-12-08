@@ -18,18 +18,93 @@ typedef struct Node{
     struct Node *next;
 } Node;
 
-
-Matrix *constructMatrix(int n, int m);
+void printMatrix(const Matrix* mat);
+Matrix *construct_matrix(int n, int m);
+Matrix *read_matrix(FILE *in, int w, int d);
 Node *make_node(Journal jour);
+Node *list_init(FILE *in, int n, int d);
+void delete_matrix(Matrix *mat);
 void free_list(Node *head);
 
 int main()
 {
+    FILE *in = fopen("matrix.txt", "r");
+    if(in == NULL){
+        perror("matrix.txt");
+        return 1;
+    }
+
+    int w = 0, d = 0;
+    if(fscanf(in, "%d %d", &w, &d) != 2){
+        fprintf(stderr, "Could not count the number of items");
+        if(fclose(in) != 0){
+            perror("matrix.txt");
+            return 1;
+        }
+        return 1;
+    }
+
+
+    Matrix *mat = read_matrix(in, w, d);
+    printMatrix(mat);
+    delete_matrix(mat);
+
+
+
+
+    if(fclose(in) != 0){
+        perror("matrix.txt");
+        return 1;
+    }
+    FILE *injour = fopen("journal.txt", "r");
+    if(injour == NULL){
+        perror("journal.txt");
+        return 1;
+    }
+    int n = 0;
+    if(fscanf(injour, "%d", &n) != 1){
+        fprintf(stderr, "");
+        if(fclose(injour) != 0){
+            perror("journal.txt");
+            return 1;
+        }
+        return 1;
+    }
+
+
+
+    Node *head = list_init(injour, n, d);
+
+    free_list(head);
+
+    if(fclose(injour) != 0){
+        perror("journal.txt");
+        return 1;
+    }
+
+
     printf("Hello World!\n");
     return 0;
 }
 
-Matrix *constructMatrix(int n, int m){
+void printMatrix(const Matrix* mat){
+    if (!mat || !mat->array) {
+        printf("(Invalid matrix)\n");
+        return;
+    }
+
+    for (int i = 0; i < mat->n; i++) {
+        for (int j = 0; j < mat->m; j++) {
+            printf("%d", mat->array[i][j]);
+            if (j < mat->m - 1) {
+                printf(" ");
+            }
+        }
+        printf("\n");
+    }
+}
+
+Matrix *construct_matrix(int n, int m){
     Matrix *mat = malloc(sizeof(Matrix));
     if(!mat){
         return NULL;
@@ -40,6 +115,22 @@ Matrix *constructMatrix(int n, int m){
     }
     mat->n = n;
     mat->m = m;
+    return mat;
+}
+
+Matrix *read_matrix(FILE *in, int n, int m){
+    Matrix *mat = construct_matrix(n, m);
+
+    for(int i = 0; i < mat->n; i++){
+        for(int j = 0; j < mat->m; j++){
+            int num = 0;
+            if(fscanf(in, "%d", &num) != 1){
+                delete_matrix(mat);
+                return NULL;
+            }
+            mat->array[i][j] = num;
+        }
+    }
     return mat;
 }
 
@@ -56,7 +147,7 @@ Node *make_node(Journal jour)
     return node;
 }
 
-Node *list_init(FILE *in, int n){
+Node *list_init(FILE *in, int n, int d){
     Node *head = NULL;
     Node *tail = NULL;
 
@@ -68,6 +159,14 @@ Node *list_init(FILE *in, int n){
         }
 
         // Возможно нужна проверка данных
+        if(jour.weight < 1 || jour.weight > 1000){
+            // Прописать return для некритического выхода из программы
+            // в main прописать пояснение выхода
+        }
+        if(jour.district < 1 || jour.district > d){
+            // Прописать return для некритического выхода из программы
+            // в main прописать пояснение выхода
+        }
 
         Node *node = make_node(jour);
         if(node == NULL){
@@ -85,6 +184,14 @@ Node *list_init(FILE *in, int n){
 
     }
     return head;
+}
+
+void delete_matrix(Matrix *mat){
+    for(int i = 0; i < mat->n; i++){
+        free(mat->array[i]);
+    }
+    free(mat->array);
+    free(mat);
 }
 
 void free_list(Node *head)

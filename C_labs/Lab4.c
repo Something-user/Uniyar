@@ -1,5 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
+#define MAX_SIZE_M 100
+#define MAX_SIZE_J 10000
+#define MAX_DISTANCE 10000
+#define MAX_ID 10000
+#define MAX_WEIGHT 1000
 
 typedef struct{
     int id;
@@ -18,12 +23,13 @@ typedef struct Node{
     struct Node *next;
 } Node;
 
-void printMatrix(const Matrix* mat);
+
 Matrix *construct_matrix(int n, int m);
 Matrix *read_matrix(FILE *in, int w, int d);
+void delete_matrix(Matrix *mat);
+
 Node *make_node(Journal jour);
 Node *list_init(FILE *in, int n, int d);
-void delete_matrix(Matrix *mat);
 void free_list(Node *head);
 
 int main()
@@ -44,9 +50,28 @@ int main()
         return 1;
     }
 
-
+    // Проверка w и d
+    if(w <= 0 || w > MAX_SIZE_M){
+        printf("Check the size of the matrix");
+        // Пояснить, почему так
+        if(fclose(in) != 0){
+            perror("matrix.txt");
+            return 1;
+        }
+        return 0;
+    }
+    if(d <= 0 || d > MAX_SIZE_M){
+        printf("Check the size of the matrix");
+        // Пояснить, почему так
+        if(fclose(in) != 0){
+            perror("matrix.txt");
+            return 1;
+        }
+        return 0;
+    }
+    
     Matrix *mat = read_matrix(in, w, d);
-    printMatrix(mat);
+
     delete_matrix(mat);
 
 
@@ -87,22 +112,6 @@ int main()
     return 0;
 }
 
-void printMatrix(const Matrix* mat){
-    if (!mat || !mat->array) {
-        printf("(Invalid matrix)\n");
-        return;
-    }
-
-    for (int i = 0; i < mat->n; i++) {
-        for (int j = 0; j < mat->m; j++) {
-            printf("%d", mat->array[i][j]);
-            if (j < mat->m - 1) {
-                printf(" ");
-            }
-        }
-        printf("\n");
-    }
-}
 
 Matrix *construct_matrix(int n, int m){
     Matrix *mat = malloc(sizeof(Matrix));
@@ -120,6 +129,9 @@ Matrix *construct_matrix(int n, int m){
 
 Matrix *read_matrix(FILE *in, int n, int m){
     Matrix *mat = construct_matrix(n, m);
+
+
+
 
     for(int i = 0; i < mat->n; i++){
         for(int j = 0; j < mat->m; j++){
@@ -159,7 +171,7 @@ Node *list_init(FILE *in, int n, int d){
         }
 
         // Возможно нужна проверка данных
-        if(jour.weight < 1 || jour.weight > 1000){
+        if(jour.weight < 1 || jour.weight > MAX_WEIGHT){
             // Прописать return для некритического выхода из программы
             // в main прописать пояснение выхода
         }

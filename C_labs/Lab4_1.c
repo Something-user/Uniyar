@@ -25,12 +25,14 @@ typedef struct Node{
 
 
 Matrix *construct_matrix(int n, int m);
-Matrix *read_matrix();
+Matrix *read_matrix(int *status_m);
 void delete_matrix(Matrix *mat);
 
 Node *make_node(Journal jour);
 Node *list_init(FILE *in, int n, int d);
 void free_list(Node *head);
+
+void logistics(Matrix *mat, Node *head);
 
 int main()
 {
@@ -73,21 +75,20 @@ int main()
     */
 
     int status_m = 0;
-    Matrix *mat = read_matrix();
-
-
-    delete_matrix(mat);
-
-
-/*
-    if(fclose(in) != 0){
-        perror("matrix.txt");
-        return 1;
+    Matrix *mat = read_matrix(&status_m);
+    if(mat == NULL && status_m == 1){
+        printf("Check the size of the matrix");
+        return 0;
     }
-*/
+    else if(mat == NULL && status_m == 0){
+        fprintf(stderr, "");
+    }
+
+
     FILE *injour = fopen("journal.txt", "r");
     if(injour == NULL){
         perror("journal.txt");
+        delete_matrix(mat);
         return 1;
     }
     int n = 0;
@@ -101,8 +102,10 @@ int main()
     }
 
 
+    Node *head = list_init(injour, n, mat->d);
 
-    Node *head = list_init(injour, n, d);
+
+    logistics(mat, head);
 
     free_list(head);
 
@@ -110,7 +113,7 @@ int main()
         perror("journal.txt");
         return 1;
     }
-
+    delete_matrix(mat);
 
     printf("Hello World!\n");
     return 0;
@@ -130,7 +133,7 @@ Matrix *construct_matrix(int w, int d){
     return mat;
 }
 
-Matrix *read_matrix(){
+Matrix *read_matrix(int *status_m){
     FILE *in = fopen("matrix.txt", "r");
     if(in == NULL){
         perror("matrix.txt");
@@ -149,22 +152,22 @@ Matrix *read_matrix(){
 
     // Проверка w и d
     if(w <= 0 || w > MAX_SIZE_M){
-        printf("Check the size of the matrix");
         // Пояснить, почему так
         if(fclose(in) != 0){
             perror("matrix.txt");
             return NULL;
         }
-        return 0; // ПОЧЕМУ?????
+        *status_m = 1;
+        return NULL; // ПОЧЕМУ?????
     }
     if(d <= 0 || d > MAX_SIZE_M){
-        printf("Check the size of the matrix");
         // Пояснить, почему так
         if(fclose(in) != 0){
             perror("matrix.txt");
             return NULL;
         }
-        return 0; // ПОЧЕМУ?????
+        *status_m = 1;
+        return NULL; // ПОЧЕМУ?????
     }
 
     Matrix *mat = construct_matrix(w, d);
@@ -173,6 +176,11 @@ Matrix *read_matrix(){
         for(int j = 0; j < mat->d; j++){
             int num = 0;
             if(fscanf(in, "%d", &num) != 1){
+                if(fclose(in) != 0){
+                    delete_matrix(mat);
+                    perror("matrix.txt");
+                    return NULL;
+                }
                 delete_matrix(mat);
                 return NULL;
             }
@@ -180,6 +188,7 @@ Matrix *read_matrix(){
         }
     }
     if(fclose(in) != 0){
+        delete_matrix(mat);
         perror("matrix.txt");
         return NULL;
     }
@@ -219,6 +228,7 @@ Node *list_init(FILE *in, int n, int d){
             // Прописать return для некритического выхода из программы
             // в main прописать пояснение выхода
         }
+        // ПРОВЕРКА УНИКАЛЬНОСТИ ID
 
         Node *node = make_node(jour);
         if(node == NULL){
@@ -237,6 +247,34 @@ Node *list_init(FILE *in, int n, int d){
     }
     return head;
 }
+
+
+void logistics(Matrix *mat, Node *head)
+{
+    FILE *out = fopen("output.txt", "w");
+    if(out == NULL){
+        perror("output.txt");
+        return;
+    }
+    for(Node *p = head; p != NULL; p = p->next){
+        int warehouseId = 1;
+        int min_dist = mat->array[0][p->data.district - 1];
+        for(int i = 0; i < mat->w; i++){
+            if(mat->array[i][p->data.district - 1] < min_dist){
+                min_dist = mat->array[i][p->data.district - 1];
+                warehouseId = i + 1;
+            }
+        }
+        long long cost = p->data.weight * min_dist;
+        fprintf(out, "%d %d %lld\n", p->data.id, warehouseId, cost);
+    }
+    if(fclose(out) != 0){
+        perror("output.txt");
+        return;
+    }
+}
+
+
 
 void delete_matrix(Matrix *mat){
     for(int i = 0; i < mat->w; i++){

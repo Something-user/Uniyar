@@ -35,19 +35,3 @@ n = int(input())
 a = [i + 1 for i in range(n)]
 used = [0] * n
 generate(0, n, a, used)
-
-# Размещения без повторений НЕ ДОДЕЛАНО
-def generate(t, k, n, a, used):
-    if k == t:
-        print(*a)
-    else:
-        for i in range(n):
-            if used[i] == 0:
-                a[t] = i + 1
-                used[i] = 1
-                generate(t + 1, k, n, a, used)
-                used[i] = 0
-k = int(input())
-a = [i + 1 for i in range(k)]
-used = [0] * n
-generate(0, k, n, a, used)

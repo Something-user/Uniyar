@@ -10,7 +10,7 @@ print(adjacency_matrix())
 
 # Список рёбер
 def list_of_edges():
-    n, m = map(int, input().split())
+    n, m = map(int, input().split()) # n - кол-во вершин, m - кол-во рёбер
     g = []
     for i in range(m):
         u, v = map(int, input().split())
@@ -24,7 +24,7 @@ print(list_of_edges())
 
 # Список рёбер через множества + вычитание 1 сразу при вводе
 def list_of_edges_set():
-    n, m = map(int, input().split())
+    n, m = map(int, input().split()) # n - кол-во вершин, m - кол-во рёбер
     g = set()
     for i in range(m):
         u, v = map(lambda x: int(x) - 1, input().split())

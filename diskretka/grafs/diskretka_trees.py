@@ -35,3 +35,55 @@ def kruskal_algorithm(n, m):
     return ans
 #n, m = map(int, input().split()) # Ввод числа вершин и числа рёбер
 #print(kruskal_algorithm(n, m))
+
+
+
+
+
+# Рекурсивный обход в глубину
+def dfs(g, used, v): # g - граф заданный ***, used - массив меток,
+                     # v - вершина из которой обходим
+    used[v] = 1
+    for u in g[v]:
+        if not used[u]:
+            dfs(g, used, u)
+
+n = int(input())
+used = [0] * n
+cnt = 0
+for i in range(n):
+    if not used[i]:
+        cnt += 1
+        dfs(g, used, i)
+
+# Проверка, что граф связен
+dfs(g, used, 0)
+if sum(used) == n:
+    print(":-)")
+else:
+    print(":-(")
+
+
+# Раскраска графа по цветам из col рекурсивным обходом
+def dfs_with_cl(g, used, col, cl, v):
+    used[v] = 1
+    col[v] = cl
+    for u in g[v]:
+        if not used[u]:
+            dfs_with_cl(g, used, col, cl, u)
+
+n = int(input()) # Количество вершин графа
+used = [0] * n
+col = [0] * n
+cnt = 0
+for i in range(n):
+    if not used[i]:
+        cnt += 1
+        dfs_with_cl(g, used, col, cnt, i)
+
+q = int(input()) # Считывается по приколу, оно нам нигде не пригодится
+for u, v in map(int, input().split()): 
+    if col[u] == col[v]:
+        print(":-)")
+    else:
+        print(":-(")
